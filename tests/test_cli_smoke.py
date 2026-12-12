@@ -141,3 +141,45 @@ def test_profit_help_describes_output_option():
     assert "--output" in result.stdout
     assert "Write a CSV report." in result.stdout
 
+
+@pytest.mark.parametrize(
+    ("command", "columns", "values", "numeric_column", "expected_numeric"),
+    [
+        ("inventory", "current_inventory,avg_daily_sales,lead_time_days,safety_stock", "10,2,1,2", "days_left", "5.0"),
+        ("score", "demand_score,margin_score,competition_score,pain_point_score,differentiation_score",
+         "8,7,6,8,7", "weighted_score", "7.2"),
+    ],
+)
+def test_product_formula_prefix_is_exported_as_text(
+    tmp_path, command, columns, values, numeric_column, expected_numeric
+):
+    names = ["=1+1", "  =1+1", "＝1+1", "Ordinary SKU-01"]
+    source = tmp_path / "products.csv"
+    source.write_text(
+        f"product,{columns}\n" + "".join(f"{name},{values}\n" for name in names),
+        encoding="utf-8",
+    )
+    output = tmp_path / "report.csv"
+    result = run_cli_command(command, str(source), "--output", str(output))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "=1+1" in result.stdout
+    with output.open(encoding="utf-8", newline="") as report:
+        rows = list(csv.DictReader(report))
+    assert [row["product"] for row in rows] == ["'" + name for name in names[:3]] + names[3:]
+    assert [row[numeric_column] for row in rows] == [expected_numeric] * 4
+
+
+def test_csv_preserves_negative_profit_values(tmp_path):
+    source = tmp_path / "sales.csv"
+    source.write_text(
+        "date,product,revenue,ad_spend,cogs,shipping,platform_fee,units_sold\n"
+        "2026-12-01,Synthetic SKU,50,5,60,10,5,1\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / "report.csv"
+    result = run_cli_command("profit", str(source), "--output", str(output))
+    assert result.returncode == 0, result.stdout + result.stderr
+    with output.open(encoding="utf-8", newline="") as report:
+        by_metric = {row["metric"]: row["value"] for row in csv.DictReader(report)}
+    assert by_metric["net_profit"] == "-30.0"
+

@@ -18,6 +18,7 @@ from dtcops.validators import CSVValidationError, read_csv
 app = typer.Typer(help="CSV-based ecommerce operations toolkit.")
 console = Console()
 OutputPath = Annotated[Optional[Path], typer.Option(help="Write a CSV report.")]
+FORMULA_PREFIXES = ("=", "+", "-", "@", "＝", "＋", "－", "＠")
 
 
 def _format_value(value: Any) -> str:
@@ -63,6 +64,15 @@ def _load_csv_or_exit(path: Path):
         raise typer.Exit(code=1) from exc
 
 
+def _csv_value(value: Any) -> Any:
+    if isinstance(value, str) and (
+        value.startswith(("\t", "\r", "\n"))
+        or value.lstrip().startswith(FORMULA_PREFIXES)
+    ):
+        return "'" + value
+    return "No sales" if value == float("inf") else value
+
+
 def _write_report(
     source: Path,
     output: Path,
@@ -83,9 +93,7 @@ def _write_report(
             writer = csv.writer(report)
             writer.writerow(columns)
             for row in rows:
-                writer.writerow(
-                    "No sales" if value == float("inf") else value for value in row
-                )
+                writer.writerow(_csv_value(value) for value in row)
         temporary.replace(output)
         temporary = None
     except OSError as exc:
