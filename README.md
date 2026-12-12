@@ -60,6 +60,15 @@ dtcops inventory examples/inventory_sample.csv
 dtcops score examples/product_research_sample.csv
 ```
 
+Add `--output` to any analysis command to also save a UTF-8 CSV while keeping the terminal table.
+
+```bash
+dtcops profit examples/sales_sample.csv --output weekly-profit.csv
+dtcops inventory examples/inventory_sample.csv --output weekly-inventory.csv
+```
+
+ROI and profit reports use `metric,value` columns. Inventory and score reports contain one result per input row. Inventory shows `No sales` for days left when daily sales are zero.
+
 ## Development
 
 ```bash
