@@ -8,6 +8,7 @@ The format follows a simple, human-readable release log. This project uses seman
 
 ### Added
 
+- Optional CSV reports for the ROI, profit, inventory, and score commands.
 - CLI smoke tests that run every sample command against the sample CSV files.
 - Python 3.9, 3.10, 3.11, and 3.12 CI matrix with CLI smoke tests.
 - Maintainer responsibility documentation in `MAINTAINERS.md`.

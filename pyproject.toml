@@ -29,7 +29,8 @@ classifiers = [
 dependencies = [
   "pandas>=2.0,<2.4",
   "rich>=13.0,<14.0",
-  "typer>=0.12,<0.13"
+  "typer>=0.12,<0.13",
+  "click>=8.0,<8.2" # Typer 0.12 uses Click's pre-8.2 parameter API.
 ]
 
 [project.urls]

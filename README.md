@@ -60,6 +60,21 @@ dtcops inventory examples/inventory_sample.csv
 dtcops score examples/product_research_sample.csv
 ```
 
+Add `--output` to any analysis command to also save a UTF-8 CSV while keeping the terminal table.
+
+```bash
+dtcops profit examples/sales_sample.csv --output weekly-profit.csv
+dtcops inventory examples/inventory_sample.csv --output weekly-inventory.csv
+```
+
+ROI and profit reports use `metric,value` columns. Inventory and score reports contain one result per input row. Inventory shows `No sales` for days left when daily sales are zero.
+
+CSV reports add a spreadsheet text prefix to values that begin with a tab or line break, or begin
+after whitespace with `=`, `+`, `-`, or `@` (including full-width equivalents).
+For example, the raw CSV field for a product named `=1+1` becomes `'=1+1`.
+CSV readers see that apostrophe as part of the field. Spreadsheet display can
+depend on import settings. Numeric report values keep their original signs.
+
 ## Development
 
 ```bash
